@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", "Noto Sans Arabic", Georgia, serif;
+  --font-sans: "DM Sans", "Noto Sans Arabic", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-canvas: #fafafa;
+  --color-surface: #f1f2f0;
+  --color-ink: #111312;
+  --color-muted: #5a605c;
+  --color-line: #e2e4e0;
+  --color-cypress: #1b4332;
+  --color-cypress-hover: #133124;
+  --color-cypress-soft: #e8efea;
+  --color-pine: #111814;
+}
+
+:root {
+  color-scheme: light;
+  background-color: #fafafa;
+  color: #111312;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #fafafa;
+  color: #111312;
+}
+
+html[dir="rtl"] body {
+  font-family: "Noto Sans Arabic", "DM Sans", system-ui, sans-serif;
+}
+
+html[dir="rtl"] .font-display {
+  font-family: "Noto Sans Arabic", "Fraunces", Georgia, serif;
+}
+
+body {
+  margin: 0;
+  font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+  background-color: #fafafa;
+  color: #111312;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: "Fraunces", "Noto Sans Arabic", Georgia, serif;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  text-wrap: balance;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Print stylesheet for QR check-in ticket pass */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #printable-ticket-card,
+  #printable-ticket-card * {
+    visibility: visible;
+  }
+  #printable-ticket-card {
+    position: fixed;
+    left: 50%;
+    top: 24px;
+    transform: translateX(-50%);
+    width: min(560px, 94vw);
+    background: #ffffff !important;
+    color: #111312 !important;
+    border: 1px solid #d2d6d1 !important;
+    box-shadow: none !important;
+    padding: 28px !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
