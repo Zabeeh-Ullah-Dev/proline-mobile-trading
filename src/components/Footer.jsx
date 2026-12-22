@@ -4,21 +4,26 @@ import {
   WHATSAPP_NUMBER,
 } from '../lib/repairLogic';
 
-export default function Footer({ locale, onToggleLocale, onOpenStaff }) {
+export default function Footer({ locale, onToggleLocale }) {
   const isAr = locale === 'ar';
 
   return (
-    <footer className="bg-[#111814] text-[#e7ebe8]">
-      <div className="mx-auto max-w-[1320px] px-6 py-16 md:px-10 md:py-20">
+    <footer className="bg-[#0a130f] text-[#e7ebe8] pb-20 md:pb-0">
+      <div className="mx-auto max-w-[1320px] px-5 py-16 md:px-10 md:py-20">
         <div className="flex flex-col justify-between gap-12 border-b border-white/12 pb-12 md:flex-row md:items-end">
           <div>
-            <p className="font-display text-[32px] leading-none text-white">
-              Proline
-            </p>
-            <p className="mt-3 text-[14px] text-[#a9b3ac]">
+            <div className="flex items-center gap-3">
+              <span className="flex h-7 w-7 items-center justify-center rounded-[2px] border border-[#c6a87c]/40 bg-[#12221b] font-mono text-[11px] text-[#c6a87c]">
+                P
+              </span>
+              <p className="font-display text-[30px] leading-none text-white">
+                Proline
+              </p>
+            </div>
+            <p className="mt-3 text-[14px] text-[#b8c4bd]">
               Proline Mobile Trading
             </p>
-            <p className="mt-1 text-[13px] text-[#8c968f]">{SHOP_ADDRESS}</p>
+            <p className="mt-1 text-[13px] text-[#8c9b92]">{SHOP_ADDRESS}</p>
           </div>
 
           <nav
@@ -26,13 +31,16 @@ export default function Footer({ locale, onToggleLocale, onOpenStaff }) {
             className="flex flex-wrap items-center gap-x-8 gap-y-3 text-[14px] text-[#c7cfc9]"
           >
             <a href="#services" className="hover:text-white transition-colors">
-              {isAr ? 'الإصلاحات' : 'Repairs'}
+              {isAr ? 'الخدمات' : 'Services'}
+            </a>
+            <a href="#finder" className="hover:text-white transition-colors">
+              {isAr ? 'تحديد العطل' : 'Repair Finder'}
             </a>
             <a href="#workshop" className="hover:text-white transition-colors">
               {isAr ? 'الورشة' : 'Workshop'}
             </a>
-            <a href="#why" className="hover:text-white transition-colors">
-              {isAr ? 'لماذا برولاين' : 'Why Proline'}
+            <a href="#book" className="hover:text-white transition-colors">
+              {isAr ? 'الحجز والتتبع' : 'Booking & Track'}
             </a>
             <a href="#contact" className="hover:text-white transition-colors">
               {isAr ? 'التواصل' : 'Contact'}
@@ -40,35 +48,26 @@ export default function Footer({ locale, onToggleLocale, onOpenStaff }) {
             <a
               href={`tel:+${WHATSAPP_NUMBER}`}
               dir="ltr"
-              className="font-mono text-[13px] hover:text-white transition-colors tabular-nums"
+              className="font-mono text-[13px] text-[#c6a87c] hover:text-white transition-colors tabular-nums"
             >
               {SHOP_PHONE_DISPLAY}
             </a>
           </nav>
         </div>
 
-        <div className="mt-7 flex flex-wrap items-center justify-between gap-4 text-[12px] text-[#8c968f]">
+        <div className="mt-7 flex flex-wrap items-center justify-between gap-4 text-[12px] text-[#8c9b92]">
           <p>
             {isAr
               ? `© ${new Date().getFullYear()} برولاين لتجارة الهواتف المتحركة`
               : `© ${new Date().getFullYear()} Proline Mobile Trading`}
           </p>
-          <div className="flex items-center gap-6">
-            <button
-              type="button"
-              onClick={onToggleLocale}
-              className="hover:text-white transition-colors cursor-pointer"
-            >
-              {isAr ? 'English' : 'العربية'}
-            </button>
-            <button
-              type="button"
-              onClick={onOpenStaff}
-              className="hover:text-white transition-colors cursor-pointer"
-            >
-              {isAr ? 'لوحة الفريق' : 'Staff board'}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={onToggleLocale}
+            className="font-mono hover:text-white transition-colors cursor-pointer"
+          >
+            {isAr ? 'English' : 'العربية'}
+          </button>
         </div>
       </div>
     </footer>

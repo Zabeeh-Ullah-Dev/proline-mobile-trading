@@ -5,37 +5,29 @@ const PILLARS = [
     index: '01',
     titleEn: 'Skilled technicians',
     titleAr: 'فنيون متمرسون',
-    bodyEn:
-      'Hands-on experience across everyday smartphone issues, from cracked displays and worn batteries to charging port and camera faults.',
-    bodyAr:
-      'خبرة عملية في إصلاح الأعطال اليومية للهواتف، من الشاشات المكسورة والبطاريات إلى منافذ الشحن والكاميرات.',
+    bodyEn: 'Hands-on experience across displays, batteries, ports, cameras, and software.',
+    bodyAr: 'خبرة عملية في الشاشات والبطاريات ومنافذ الشحن والكاميرات والنظام.',
   },
   {
     index: '02',
     titleEn: 'Careful diagnostics',
-    titleAr: 'تشخيص دقيق قبل البدء',
-    bodyEn:
-      'Every device is inspected before repair work begins so you understand the issue and decide how you would like to proceed.',
-    bodyAr:
-      'يتم فحص الجهاز بعناية قبل أي عمل لتوضيح المشكلة وتأكيد التفاصيل معك أولاً.',
+    titleAr: 'تشخيص قبل البدء',
+    bodyEn: 'Every phone is inspected first so you confirm details before repair work starts.',
+    bodyAr: 'يتم فحص الهاتف أولاً لتوضيح المشكلة وتأكيد التفاصيل قبل أي عمل.',
   },
   {
     index: '03',
-    titleEn: 'Direct WhatsApp communication',
-    titleAr: 'تواصل مباشر عبر واتساب',
-    bodyEn:
-      'Message our team directly on WhatsApp to describe your phone problem, share the model, and coordinate your visit.',
-    bodyAr:
-      'تواصل مع فريقنا مباشرة عبر واتساب لمشاركة نوع الهاتف والمشكلة وتنسيق زيارتك بسهولة.',
+    titleEn: 'Direct WhatsApp',
+    titleAr: 'تواصل عبر واتساب',
+    bodyEn: 'Share your model and fault directly with our Al Satwa team to coordinate your visit.',
+    bodyAr: 'شارك نوع هاتفك والمشكلة مباشرة مع فريق السطوة لتنسيق زيارتك.',
   },
   {
     index: '04',
-    titleEn: 'Local Al Satwa presence',
-    titleAr: 'موقع معروف في السطوة',
-    bodyEn:
-      "Visit our shop at 25 Al Hudaiba Rd, Al Bada', Dubai — straightforward to reach with direct Google Maps navigation.",
-    bodyAr:
-      'تفضل بزيارتنا في 25 شارع الحديبة، البدع، السطوة، دبي مع سهولة الوصول عبر خرائط جوجل.',
+    titleEn: 'Al Satwa location',
+    titleAr: 'موقع في السطوة',
+    bodyEn: "25 Al Hudaiba Rd, Al Bada', Dubai — easy to reach via Google Maps.",
+    bodyAr: '25 شارع الحديبة، البدع، دبي مع سهولة الوصول عبر خرائط قوقل.',
   },
 ];
 
@@ -45,40 +37,41 @@ export default function WhyProline({ locale }) {
   return (
     <section
       id="why"
-      className="border-t border-[#e2e4e0] bg-[#f1f2f0] py-20 md:py-28"
+      className="border-t border-[#141916]/8 bg-[#efeae0] py-12 md:py-16"
     >
-      <div className="mx-auto max-w-[1320px] px-6 md:px-10">
-        <Reveal className="mb-12">
-          <p className="mb-3 text-[13px] text-[#5a605c]">
-            {isAr ? 'لماذا برولاين' : 'Why Proline'}
-          </p>
-          <h2 className="font-display max-w-[18ch] text-[clamp(2rem,3.6vw,3.1rem)] leading-[1.1] tracking-[-0.02em] text-[#111312]">
-            {isAr ? 'أساسيات متينة بدون تعقيد.' : 'Dependable fundamentals, done right.'}
-          </h2>
+      <div className="mx-auto max-w-[1320px] px-5 md:px-10">
+        <Reveal className="mb-8 flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="mb-2 text-[13px] font-medium text-[#163a2c]">
+              {isAr ? 'لماذا برولاين' : 'Why Proline'}
+            </p>
+            <h2 className="font-display text-[clamp(1.85rem,3vw,2.6rem)] leading-[1.15] tracking-[-0.02em] text-[#141916]">
+              {isAr ? 'أساسيات متينة بدون تعقيد' : 'Dependable fundamentals, done right'}
+            </h2>
+          </div>
         </Reveal>
 
-        {/* Architectural hairline ledger with animated rule draws */}
-        <div>
-          <RuleDraw className="h-px w-full bg-[#d5d9d3]" />
+        <RuleDraw className="h-px w-full bg-[#141916]/12" />
+        <div className="grid grid-cols-1 divide-y divide-[#141916]/10 md:grid-cols-2 md:divide-y-0 md:gap-x-12">
           {PILLARS.map((item, idx) => (
-            <div key={item.index}>
-              <Reveal
-                delay={idx * 0.06}
-                y={16}
-                className="grid grid-cols-1 gap-3 py-7 md:grid-cols-12 md:items-baseline md:gap-8"
-              >
-                <span className="font-mono text-[13px] text-[#5a605c] tabular-nums md:col-span-1">
-                  {item.index}
-                </span>
-                <h3 className="font-display text-[22px] leading-[1.25] text-[#111312] md:col-span-4">
+            <Reveal
+              key={item.index}
+              delay={idx * 0.05}
+              y={12}
+              className="flex items-start gap-4 py-5 md:border-b md:border-[#141916]/10"
+            >
+              <span className="font-mono text-[12px] font-medium text-[#163a2c] tabular-nums mt-1 shrink-0">
+                {item.index}
+              </span>
+              <div>
+                <h3 className="font-display text-[20px] leading-[1.25] text-[#141916]">
                   {isAr ? item.titleAr : item.titleEn}
                 </h3>
-                <p className="max-w-[56ch] text-[15px] leading-[1.65] text-[#5a605c] md:col-span-7">
+                <p className="mt-1.5 text-[14px] leading-[1.6] text-[#4c554f]">
                   {isAr ? item.bodyAr : item.bodyEn}
                 </p>
-              </Reveal>
-              <RuleDraw delay={idx * 0.06 + 0.08} className="h-px w-full bg-[#d5d9d3]" />
-            </div>
+              </div>
+            </Reveal>
           ))}
         </div>
       </div>

@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
-import { PRECISION_EASE } from './MotionPrimitives.jsx';
+import { MagneticButton, PRECISION_EASE } from './MotionPrimitives.jsx';
 
 const NAV_ITEMS = [
-  { id: 'top', en: 'Home', ar: 'الرئيسية' },
-  { id: 'services', en: 'Repairs', ar: 'الإصلاحات' },
+  { id: 'services', en: 'Services', ar: 'الخدمات' },
+  { id: 'finder', en: 'Repair finder', ar: 'تحديد العطل' },
   { id: 'workshop', en: 'Workshop', ar: 'الورشة' },
-  { id: 'why', en: 'Why Proline', ar: 'لماذا برولاين' },
+  { id: 'book', en: 'Track', ar: 'التتبع' },
   { id: 'contact', en: 'Contact', ar: 'التواصل' },
 ];
 
@@ -22,7 +22,7 @@ export default function Navbar({ locale, onToggleLocale, onBookClick }) {
   });
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => setScrolled(window.scrollY > 16);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -34,68 +34,77 @@ export default function Navbar({ locale, onToggleLocale, onBookClick }) {
     <header
       className={`sticky top-0 z-40 transition-colors duration-200 ${
         scrolled
-          ? 'bg-[#fafafa]/95 backdrop-blur-sm border-b border-[#e2e4e0]'
-          : 'bg-[#fafafa] border-b border-transparent'
+          ? 'bg-[#f7f5ef]/95 backdrop-blur-md border-b border-[#141916]/10'
+          : 'bg-[#f7f5ef] border-b border-transparent'
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-8 px-6 md:px-10">
-        {/* Zone 1: Single clean wordmark */}
+      <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-6 px-5 md:px-10">
+        {/* Flat precision brand mark */}
         <a
           href="#top"
-          className="font-display text-[21px] font-medium tracking-[-0.02em] text-[#111312] whitespace-nowrap shrink-0 transition-opacity hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1b4332]"
+          className="flex items-center gap-3 shrink-0 group focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#163a2c]"
         >
-          Proline
+          <span
+            aria-hidden="true"
+            className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0d1512] font-mono text-[12px] font-medium text-[#c9a97e]"
+          >
+            P
+          </span>
+          <span className="flex flex-col leading-none">
+            <span className="font-display text-[19px] font-medium tracking-[-0.02em] text-[#141916]">
+              Proline
+            </span>
+            <span className="hidden sm:block text-[11px] text-[#67706a] mt-0.5">
+              {isAr ? 'السطوة، دبي' : 'Al Satwa, Dubai'}
+            </span>
+          </span>
         </a>
 
-        {/* Zone 2: Clean single-line links */}
+        {/* Single-line navigation */}
         <nav
-          aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-8"
+          aria-label={isAr ? 'التنقل الرئيسي' : 'Primary navigation'}
+          className="hidden md:flex items-center gap-7"
         >
           {NAV_ITEMS.map((item) => (
             <a
               key={item.id}
               href={`#${item.id}`}
-              className="group relative py-1 text-[14px] text-[#5a605c] hover:text-[#111312] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1b4332]"
+              className="group relative py-1 text-[14px] text-[#4c554f] hover:text-[#141916] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#163a2c]"
             >
               {isAr ? item.ar : item.en}
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 -bottom-0.5 h-px origin-left rtl:origin-right scale-x-0 bg-[#1b4332] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100"
+                className="pointer-events-none absolute inset-x-0 -bottom-0.5 h-px origin-left rtl:origin-right scale-x-0 bg-[#163a2c] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100"
               />
             </a>
           ))}
         </nav>
 
-        {/* Zone 3: Quiet language toggle + single primary action */}
-        <div className="hidden md:flex items-center gap-5 shrink-0">
+        {/* Language toggle & single primary CTA */}
+        <div className="hidden md:flex items-center gap-4 shrink-0">
           <button
             type="button"
             onClick={onToggleLocale}
             aria-label={isAr ? 'Switch language to English' : 'Switch language to Arabic'}
-            className="text-[13px] text-[#5a605c] hover:text-[#111312] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1b4332]"
+            className="rounded-lg border border-[#141916]/12 bg-white px-3 py-1.5 text-[13px] font-medium text-[#4c554f] hover:border-[#163a2c]/40 hover:text-[#141916] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#163a2c]"
           >
             {isAr ? 'EN' : 'عربي'}
           </button>
-          <motion.button
-            type="button"
-            whileHover={{ y: -1 }}
-            whileTap={{ scale: 0.98 }}
-            transition={{ duration: 0.14 }}
+          <MagneticButton
             onClick={onBookClick}
-            className="rounded-[2px] bg-[#1b4332] px-5 py-2.5 text-[13px] font-medium text-white hover:bg-[#133124] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1b4332]"
+            className="rounded-lg bg-[#163a2c] px-5 py-2.5 text-[13px] font-medium text-white hover:bg-[#0f291f] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#163a2c]"
           >
             {isAr ? 'احجز إصلاحاً' : 'Book repair'}
-          </motion.button>
+          </MagneticButton>
         </div>
 
-        {/* Mobile menu trigger */}
-        <div className="flex md:hidden items-center gap-4 shrink-0">
+        {/* Mobile controls */}
+        <div className="flex md:hidden items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={onToggleLocale}
             aria-label={isAr ? 'Switch language to English' : 'Switch language to Arabic'}
-            className="text-[13px] text-[#5a605c] hover:text-[#111312] whitespace-nowrap cursor-pointer min-h-[40px] px-1"
+            className="rounded-lg border border-[#141916]/12 bg-white px-3 py-1.5 text-[13px] font-medium text-[#4c554f] hover:text-[#141916] whitespace-nowrap cursor-pointer min-h-[38px]"
           >
             {isAr ? 'EN' : 'عربي'}
           </button>
@@ -104,18 +113,18 @@ export default function Navbar({ locale, onToggleLocale, onBookClick }) {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
-            className="inline-flex h-10 w-10 items-center justify-center text-[#111312] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1b4332]"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#141916]/12 bg-white text-[#141916] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#163a2c]"
           >
-            {mobileOpen ? <X className="h-5 w-5" strokeWidth={1.5} /> : <Menu className="h-5 w-5" strokeWidth={1.5} />}
+            {mobileOpen ? <X className="h-4.5 w-4.5" strokeWidth={1.5} /> : <Menu className="h-4.5 w-4.5" strokeWidth={1.5} />}
           </button>
         </div>
       </div>
 
-      {/* Subtle cypress reading progress hairline */}
+      {/* Scroll progress hairline */}
       <motion.div
         aria-hidden="true"
         style={{ scaleX: smoothProgress, opacity: scrolled ? 1 : 0 }}
-        className="pointer-events-none absolute inset-x-0 bottom-[-1px] h-[1.5px] origin-left rtl:origin-right bg-[#1b4332] transition-opacity duration-200 will-change-transform"
+        className="pointer-events-none absolute inset-x-0 bottom-[-1px] h-[2px] origin-left rtl:origin-right bg-[#163a2c] transition-opacity duration-200 will-change-transform"
       />
 
       {/* Mobile Drawer */}
@@ -125,22 +134,19 @@ export default function Navbar({ locale, onToggleLocale, onBookClick }) {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.22, ease: PRECISION_EASE }}
-            className="md:hidden border-t border-[#e2e4e0] bg-[#fafafa] px-6 py-6"
+            transition={{ duration: 0.2, ease: PRECISION_EASE }}
+            className="md:hidden border-t border-[#141916]/10 bg-[#f7f5ef] px-5 py-5 shadow-lg"
           >
-            <nav aria-label="Mobile navigation" className="flex flex-col divide-y divide-[#e2e4e0]">
-              {NAV_ITEMS.map((item, idx) => (
-                <motion.a
+            <nav aria-label="Mobile navigation" className="flex flex-col divide-y divide-[#141916]/8">
+              {NAV_ITEMS.map((item) => (
+                <a
                   key={item.id}
                   href={`#${item.id}`}
-                  initial={{ opacity: 0, x: isAr ? 8 : -8 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.22, delay: idx * 0.035, ease: PRECISION_EASE }}
                   onClick={() => setMobileOpen(false)}
-                  className="py-3.5 text-[15px] text-[#111312] hover:text-[#1b4332] transition-colors"
+                  className="py-3.5 text-[15px] text-[#141916] hover:text-[#163a2c] transition-colors"
                 >
                   {isAr ? item.ar : item.en}
-                </motion.a>
+                </a>
               ))}
             </nav>
             <button
@@ -149,7 +155,7 @@ export default function Navbar({ locale, onToggleLocale, onBookClick }) {
                 setMobileOpen(false);
                 onBookClick();
               }}
-              className="mt-5 w-full rounded-[2px] bg-[#1b4332] px-5 py-3 text-[14px] font-medium text-white hover:bg-[#133124] transition-colors cursor-pointer"
+              className="mt-4 w-full rounded-lg bg-[#163a2c] px-5 py-3 text-[14px] font-medium text-white hover:bg-[#0f291f] transition-colors cursor-pointer"
             >
               {isAr ? 'احجز إصلاحاً' : 'Book repair'}
             </button>

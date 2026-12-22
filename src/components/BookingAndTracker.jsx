@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Check, Search, AlertCircle, Loader2 } from 'lucide-react';
+import { Check, Search, AlertCircle, Loader2, QrCode, ShieldCheck } from 'lucide-react';
 import { BOOKING_STAGES, BRAND_LABELS, getStageIndex } from '../lib/repairLogic';
 import QrTicketCard from './QrTicketCard.jsx';
-import { Reveal } from './MotionPrimitives.jsx';
+import { PRECISION_EASE, Reveal } from './MotionPrimitives.jsx';
 
 export default function BookingAndTracker({
   locale,
@@ -26,7 +26,7 @@ export default function BookingAndTracker({
   const [bookingError, setBookingError] = useState('');
   const [createdBooking, setCreatedBooking] = useState(null);
 
-  const [trackCode, setTrackCode] = useState('PL-2050');
+  const [trackCode, setTrackCode] = useState('');
   const [trackingLoading, setTrackingLoading] = useState(false);
   const [trackingError, setTrackingError] = useState('');
   const [trackedBooking, setTrackedBooking] = useState(null);
@@ -36,7 +36,9 @@ export default function BookingAndTracker({
     setTrackingError('');
     setTrackedBooking(null);
     if (!code) {
-      setTrackingError('Enter your booking code (for example, PL-2050).');
+      setTrackingError(
+        isAr ? 'أدخل رمز التذكرة الخاص بك (مثال: PL-XXXX).' : 'Enter your booking code (for example, PL-XXXX).'
+      );
       return;
     }
     setTrackCode(code);
@@ -45,12 +47,17 @@ export default function BookingAndTracker({
       const res = await fetch(`/api/bookings/${encodeURIComponent(code)}`);
       const data = await res.json();
       if (!res.ok || !data.booking) {
-        setTrackingError(data.error || `No ticket found for ${code}.`);
+        setTrackingError(
+          data.error ||
+            (isAr ? `لم يتم العثور على تذكرة بالرمز ${code}.` : `No ticket found for ${code}.`)
+        );
         return;
       }
       setTrackedBooking(data.booking);
     } catch {
-      setTrackingError('Unable to reach the tracking server right now.');
+      setTrackingError(
+        isAr ? 'تعذر الاتصال بخادم التتبع حالياً.' : 'Unable to reach the tracking server right now.'
+      );
     } finally {
       setTrackingLoading(false);
     }
@@ -85,7 +92,9 @@ export default function BookingAndTracker({
       });
       const data = await res.json();
       if (!res.ok || !data.booking) {
-        setBookingError(data.error || 'Please check your booking details.');
+        setBookingError(
+          data.error || (isAr ? 'يرجى التحقق من بيانات الحجز.' : 'Please check your booking details.')
+        );
         return;
       }
       setCreatedBooking(data.booking);
@@ -94,7 +103,11 @@ export default function BookingAndTracker({
       setPhone('');
       setNotes('');
     } catch {
-      setBookingError('Network error while saving your booking. Please try again.');
+      setBookingError(
+        isAr
+          ? 'حدث خطأ في الشبكة أثناء حفظ الحجز. يرجى المحاولة مرة أخرى.'
+          : 'Network error while saving your booking. Please try again.'
+      );
     } finally {
       setSubmitting(false);
     }
@@ -105,31 +118,40 @@ export default function BookingAndTracker({
   return (
     <section
       id="book"
-      className="scroll-mt-16 border-t border-[#e2e4e0] bg-[#f1f2f0] py-20 md:py-28"
+      className="scroll-mt-16 border-t border-[#141916]/8 bg-[#efeae0] py-14 md:py-20"
     >
-      <div className="mx-auto max-w-[1320px] px-6 md:px-10">
-        <Reveal className="mb-14">
-          <p className="mb-3 text-[13px] text-[#5a605c]">
-            {isAr ? 'الحجز والتتبع' : 'Booking and tracking'}
+      <div className="mx-auto max-w-[1320px] px-5 md:px-10">
+        <Reveal className="mb-10">
+          <p className="mb-2 text-[13px] font-medium text-[#163a2c]">
+            {isAr ? 'الحجز والتتبع المباشر' : 'Booking and tracking'}
           </p>
-          <h2 className="font-display max-w-[20ch] text-[clamp(2rem,3.6vw,3.1rem)] leading-[1.1] tracking-[-0.02em] text-[#111312]">
+          <h2 className="font-display max-w-[20ch] text-[clamp(1.95rem,3.4vw,2.9rem)] leading-[1.12] tracking-[-0.02em] text-[#141916]">
             {isAr
-              ? 'احجز تذكرة فحص أو تتبّع جهازك.'
-              : 'Book a check-in or track your device.'}
+              ? 'احجز تذكرة فحص أو تتبّع جهازك'
+              : 'Book a check-in pass or track your repair'}
           </h2>
         </Reveal>
 
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-          {/* Booking sheet */}
-          <Reveal delay={0.05} className="lg:col-span-6 rounded-[2px] border border-[#d5d9d3] bg-white p-7 md:p-9">
-            <h3 className="font-display text-[24px] leading-[1.2] text-[#111312]">
-              {isAr ? 'إنشاء تذكرة حجز' : 'Book a repair ticket'}
-            </h3>
-            <p className="mt-2 text-[14px] text-[#5a605c]">
-              {isAr
-                ? 'احصل على رمز PL-XXXX وبطاقة QR لمتابعة حالة الجهاز.'
-                : 'Receive a PL-XXXX ticket code and printable QR status pass.'}
-            </p>
+        {/* Visually distinct split: Light Booking Card vs Dark Obsidian Tracking Console */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+          {/* LEFT: Ivory/White Booking Form + Sample Digital Pass Preview */}
+          <Reveal
+            delay={0.04}
+            className="lg:col-span-7 rounded-2xl border border-[#141916]/10 bg-white p-6 md:p-8 shadow-[0_1px_3px_rgba(13,21,18,0.05)]"
+          >
+            <div className="flex items-start justify-between gap-4 border-b border-[#141916]/8 pb-4">
+              <div>
+                <h3 className="font-display text-[23px] leading-[1.2] text-[#141916]">
+                  {t.booking.formTitle}
+                </h3>
+                <p className="mt-1 text-[13.5px] text-[#4c554f]">
+                  {isAr
+                    ? 'يسجّل طلبك ويصدر بطاقة QR فورية لتأكيد الموعد عبر واتساب.'
+                    : 'Logs your device request and issues a QR pass to confirm on WhatsApp.'}
+                </p>
+              </div>
+              <ShieldCheck className="h-5 w-5 text-[#163a2c] shrink-0 mt-1" strokeWidth={1.5} />
+            </div>
 
             <AnimatePresence mode="wait">
               {createdBooking ? (
@@ -138,6 +160,7 @@ export default function BookingAndTracker({
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.24, ease: PRECISION_EASE }}
                 >
                   <QrTicketCard
                     booking={createdBooking}
@@ -154,12 +177,12 @@ export default function BookingAndTracker({
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   onSubmit={handleBookingSubmit}
-                  className="mt-7 space-y-4"
+                  className="mt-6 space-y-4"
                   noValidate
                 >
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="booking-name" className="block text-[12px] text-[#5a605c] mb-1.5">
+                      <label htmlFor="booking-name" className="block text-[12.5px] font-medium text-[#4c554f] mb-1.5">
                         {t.booking.nameLabel}
                       </label>
                       <input
@@ -170,36 +193,37 @@ export default function BookingAndTracker({
                         onChange={(e) => setCustomerName(e.target.value)}
                         placeholder={isAr ? 'الاسم الكامل' : 'Your full name'}
                         maxLength={80}
-                        className="w-full rounded-[2px] border border-[#d5d9d3] bg-[#fafafa] px-3.5 py-2.5 text-[14px] text-[#111312] placeholder:text-[#868c88] focus:border-[#1b4332] focus:outline-none"
+                        className="w-full rounded-lg border border-[#141916]/15 bg-[#f7f5ef] px-3.5 py-2.5 text-[14px] text-[#141916] placeholder:text-[#67706a] focus:border-[#163a2c] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#163a2c]/15"
                       />
                     </div>
                     <div>
-                      <label htmlFor="booking-phone" className="block text-[12px] text-[#5a605c] mb-1.5">
+                      <label htmlFor="booking-phone" className="block text-[12.5px] font-medium text-[#4c554f] mb-1.5">
                         {t.booking.phoneLabel}
                       </label>
                       <input
                         id="booking-phone"
                         type="tel"
                         required
+                        dir="ltr"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="+971 50 123 4567"
                         maxLength={24}
-                        className="w-full rounded-[2px] border border-[#d5d9d3] bg-[#fafafa] px-3.5 py-2.5 text-[14px] text-[#111312] placeholder:text-[#868c88] focus:border-[#1b4332] focus:outline-none"
+                        className="w-full rounded-lg border border-[#141916]/15 bg-[#f7f5ef] px-3.5 py-2.5 text-[14px] text-[#141916] placeholder:text-[#67706a] focus:border-[#163a2c] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#163a2c]/15"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="booking-brand" className="block text-[12px] text-[#5a605c] mb-1.5">
+                      <label htmlFor="booking-brand" className="block text-[12.5px] font-medium text-[#4c554f] mb-1.5">
                         {t.booking.brandLabel}
                       </label>
                       <select
                         id="booking-brand"
                         value={selectedBrand}
                         onChange={(e) => onSelectBrand(e.target.value)}
-                        className="w-full rounded-[2px] border border-[#d5d9d3] bg-[#fafafa] px-3.5 py-2.5 text-[14px] text-[#111312] focus:border-[#1b4332] focus:outline-none"
+                        className="w-full rounded-lg border border-[#141916]/15 bg-[#f7f5ef] px-3.5 py-2.5 text-[14px] text-[#141916] focus:border-[#163a2c] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#163a2c]/15"
                       >
                         {Object.keys(BRAND_LABELS).map((b) => (
                           <option key={b} value={b}>
@@ -209,7 +233,7 @@ export default function BookingAndTracker({
                       </select>
                     </div>
                     <div>
-                      <label htmlFor="booking-model" className="block text-[12px] text-[#5a605c] mb-1.5">
+                      <label htmlFor="booking-model" className="block text-[12.5px] font-medium text-[#4c554f] mb-1.5">
                         {t.booking.modelLabel}
                       </label>
                       <input
@@ -220,21 +244,21 @@ export default function BookingAndTracker({
                         onChange={(e) => onDeviceModelChange(e.target.value)}
                         placeholder="iPhone 15 Pro"
                         maxLength={80}
-                        className="w-full rounded-[2px] border border-[#d5d9d3] bg-[#fafafa] px-3.5 py-2.5 text-[14px] text-[#111312] placeholder:text-[#868c88] focus:border-[#1b4332] focus:outline-none"
+                        className="w-full rounded-lg border border-[#141916]/15 bg-[#f7f5ef] px-3.5 py-2.5 text-[14px] text-[#141916] placeholder:text-[#67706a] focus:border-[#163a2c] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#163a2c]/15"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="booking-service" className="block text-[12px] text-[#5a605c] mb-1.5">
+                      <label htmlFor="booking-service" className="block text-[12.5px] font-medium text-[#4c554f] mb-1.5">
                         {t.booking.serviceLabel}
                       </label>
                       <select
                         id="booking-service"
                         value={selectedServiceId}
                         onChange={(e) => onSelectService(e.target.value)}
-                        className="w-full rounded-[2px] border border-[#d5d9d3] bg-[#fafafa] px-3.5 py-2.5 text-[14px] text-[#111312] focus:border-[#1b4332] focus:outline-none"
+                        className="w-full rounded-lg border border-[#141916]/15 bg-[#f7f5ef] px-3.5 py-2.5 text-[14px] text-[#141916] focus:border-[#163a2c] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#163a2c]/15"
                       >
                         {services.map((s) => (
                           <option key={s.id} value={s.id}>
@@ -244,14 +268,14 @@ export default function BookingAndTracker({
                       </select>
                     </div>
                     <div>
-                      <label htmlFor="booking-urgency" className="block text-[12px] text-[#5a605c] mb-1.5">
-                        {isAr ? 'الأولوية' : 'Preference'}
+                      <label htmlFor="booking-urgency" className="block text-[12.5px] font-medium text-[#4c554f] mb-1.5">
+                        {t.booking.speedLabel}
                       </label>
                       <select
                         id="booking-urgency"
                         value={selectedUrgency}
                         onChange={(e) => onSelectUrgency(e.target.value)}
-                        className="w-full rounded-[2px] border border-[#d5d9d3] bg-[#fafafa] px-3.5 py-2.5 text-[14px] text-[#111312] focus:border-[#1b4332] focus:outline-none"
+                        className="w-full rounded-lg border border-[#141916]/15 bg-[#f7f5ef] px-3.5 py-2.5 text-[14px] text-[#141916] focus:border-[#163a2c] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#163a2c]/15"
                       >
                         <option value="standard">{isAr ? 'عادي' : 'Standard'}</option>
                         <option value="express">{isAr ? 'أولوية' : 'Priority'}</option>
@@ -260,7 +284,7 @@ export default function BookingAndTracker({
                   </div>
 
                   <div>
-                    <label htmlFor="booking-notes" className="block text-[12px] text-[#5a605c] mb-1.5">
+                    <label htmlFor="booking-notes" className="block text-[12.5px] font-medium text-[#4c554f] mb-1.5">
                       {t.booking.notesLabel}
                     </label>
                     <textarea
@@ -270,12 +294,27 @@ export default function BookingAndTracker({
                       onChange={(e) => setNotes(e.target.value)}
                       placeholder={t.booking.notesPlaceholder}
                       maxLength={280}
-                      className="w-full resize-none rounded-[2px] border border-[#d5d9d3] bg-[#fafafa] px-3.5 py-2.5 text-[14px] text-[#111312] placeholder:text-[#868c88] focus:border-[#1b4332] focus:outline-none"
+                      className="w-full resize-none rounded-lg border border-[#141916]/15 bg-[#f7f5ef] px-3.5 py-2.5 text-[14px] text-[#141916] placeholder:text-[#67706a] focus:border-[#163a2c] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#163a2c]/15"
                     />
                   </div>
 
+                  {/* Preview of what the generated digital pass looks like */}
+                  <div className="flex items-center justify-between gap-4 rounded-xl border border-dashed border-[#163a2c]/25 bg-[#f7f5ef] px-4 py-3">
+                    <div className="min-w-0">
+                      <p className="text-[12px] font-medium text-[#163a2c]">
+                        {isAr ? 'معاينة البطاقة الرقمية' : 'Digital pass preview'}
+                      </p>
+                      <p className="font-mono text-[13px] text-[#141916] tabular-nums" dir="ltr">
+                        PL-•••• · {deviceModel || 'Your device'}
+                      </p>
+                    </div>
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#141916]/12 bg-white text-[#163a2c]">
+                      <QrCode className="h-5 w-5" strokeWidth={1.5} />
+                    </span>
+                  </div>
+
                   {bookingError && (
-                    <p role="alert" className="flex items-center gap-2 text-[12px] font-medium text-[#991b1b]">
+                    <p role="alert" className="flex items-center gap-2 text-[12.5px] font-medium text-[#b91c1c]">
                       <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} />
                       {bookingError}
                     </p>
@@ -284,7 +323,7 @@ export default function BookingAndTracker({
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[2px] bg-[#1b4332] px-6 py-3 text-[14px] font-medium text-white hover:bg-[#133124] transition-colors disabled:opacity-60 cursor-pointer"
+                    className="btn-shine inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-[#163a2c] px-6 py-3 text-[14px] font-medium text-white hover:bg-[#0f291f] transition-colors disabled:opacity-60 cursor-pointer"
                   >
                     {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
                     {submitting ? t.booking.submittingBtn : t.booking.submitBtn}
@@ -294,12 +333,21 @@ export default function BookingAndTracker({
             </AnimatePresence>
           </Reveal>
 
-          {/* Tracker sheet */}
-          <Reveal delay={0.12} className="lg:col-span-6 rounded-[2px] border border-[#d5d9d3] bg-white p-7 md:p-9">
-            <h3 className="font-display text-[24px] leading-[1.2] text-[#111312]">
+          {/* RIGHT: Distinct Dark Obsidian Live Tracking Console */}
+          <Reveal
+            delay={0.1}
+            className="lg:col-span-5 rounded-2xl border border-[#141916]/12 bg-[#0d1512] p-6 md:p-8 text-white shadow-[0_24px_60px_-28px_rgba(13,21,18,0.45)]"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <span className="inline-flex items-center gap-2 font-mono text-[12px] font-medium text-[#e5c99c]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#34d399]" />
+                <span>{isAr ? 'متابعة الحالة' : 'Live tracker'}</span>
+              </span>
+            </div>
+            <h3 className="font-display mt-3 text-[24px] leading-[1.2] text-white">
               {t.booking.trackerTitle}
             </h3>
-            <p className="mt-2 text-[14px] text-[#5a605c]">
+            <p className="mt-1.5 text-[13.5px] text-[#c5d2cb]">
               {t.booking.trackerSub}
             </p>
 
@@ -308,49 +356,34 @@ export default function BookingAndTracker({
                 e.preventDefault();
                 void handleLookup();
               }}
-              className="mt-7 flex gap-2.5"
+              className="mt-6 flex gap-2.5"
             >
               <label htmlFor="tracker-code" className="sr-only">
-                Booking code
+                {isAr ? 'رمز التذكرة' : 'Booking code'}
               </label>
               <input
                 id="tracker-code"
                 type="text"
+                dir="ltr"
                 value={trackCode}
                 onChange={(e) => setTrackCode(e.target.value.toUpperCase())}
-                placeholder="PL-2050"
+                placeholder="PL-XXXX"
                 maxLength={10}
-                className="min-w-0 flex-1 rounded-[2px] border border-[#d5d9d3] bg-[#fafafa] px-4 py-2.5 font-mono text-[14px] text-[#111312] placeholder:text-[#868c88] focus:border-[#1b4332] focus:outline-none"
+                className="min-w-0 flex-1 rounded-lg border border-white/15 bg-[#131d19] px-4 py-2.5 font-mono text-[14px] text-white placeholder:text-[#8ea197] focus:border-[#34d399] focus:outline-none focus:ring-2 focus:ring-[#34d399]/25"
               />
               <button
                 type="submit"
                 disabled={trackingLoading}
-                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-[2px] bg-[#111312] px-5 py-2.5 text-[13px] font-medium text-white hover:bg-[#1b4332] transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60"
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#e5c99c] px-5 py-2.5 text-[13px] font-medium text-[#0d1512] hover:bg-[#f0d9b3] transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60"
               >
                 {trackingLoading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  <Search className="h-4 w-4" strokeWidth={1.5} />
+                  <Search className="h-4 w-4" strokeWidth={1.75} />
                 )}
                 {t.booking.lookupBtn}
               </button>
             </form>
-
-            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[#5a605c]">
-              <span>{isAr ? 'أمثلة تجريبية:' : 'Demo tickets:'}</span>
-              {['PL-2050', 'PL-4190'].map((code, idx) => (
-                <span key={code} className="inline-flex items-center gap-3">
-                  {idx > 0 && <span aria-hidden="true">·</span>}
-                  <button
-                    type="button"
-                    onClick={() => void handleLookup(code)}
-                    className="font-mono text-[#111312] hover:text-[#1b4332] underline underline-offset-2 cursor-pointer"
-                  >
-                    {code}
-                  </button>
-                </span>
-              ))}
-            </div>
 
             <AnimatePresence mode="wait">
               {trackingError && (
@@ -360,7 +393,7 @@ export default function BookingAndTracker({
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  className="mt-6 flex items-center gap-2 text-[13px] font-medium text-[#991b1b]"
+                  className="mt-5 flex items-center gap-2 text-[13px] text-[#fca5a5]"
                 >
                   <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} />
                   {trackingError}
@@ -373,67 +406,72 @@ export default function BookingAndTracker({
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  className="mt-7 border-t border-[#e2e4e0] pt-6"
+                  transition={{ duration: 0.25, ease: PRECISION_EASE }}
+                  className="mt-6 border-t border-white/12 pt-5"
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <div>
-                      <p className="font-mono text-[13px] font-medium text-[#1b4332] tabular-nums">
-                        {trackedBooking.code}
+                      <p className="font-mono text-[13px] font-medium text-[#34d399] tabular-nums">
+                        <bdi dir="ltr">{trackedBooking.code}</bdi>
                       </p>
-                      <h4 className="font-display text-[22px] text-[#111312]">
+                      <h4 className="font-display text-[21px] text-white">
                         {trackedBooking.deviceModel}
                       </h4>
                     </div>
-                    <p className="text-[12px] text-[#5a605c]">
+                    <p className="text-[12px] text-[#b5c4bc]">
                       {trackedBooking.serviceTitle} ·{' '}
                       <span className="font-mono tabular-nums">
-                        {trackedBooking.phoneMasked}
+                        <bdi dir="ltr">{trackedBooking.phoneMasked}</bdi>
                       </span>
                     </p>
                   </div>
 
                   {trackedBooking.technicianNote && (
-                    <div className="mt-4 rounded-[2px] border border-[#e2e4e0] bg-[#fafafa] px-4 py-3 text-[13px]">
-                      <p className="font-medium text-[#111312]">
+                    <div className="mt-4 rounded-xl border border-white/12 bg-[#131d19] px-4 py-3 text-[13px]">
+                      <p className="font-medium text-[#e5c99c]">
                         {t.booking.techNoteLabel}
                       </p>
-                      <p className="mt-0.5 text-[#5a605c]">
+                      <p className="mt-0.5 text-[#dce6e0]">
                         {trackedBooking.technicianNote}
                       </p>
                     </div>
                   )}
 
-                  <ol className="mt-6 space-y-4">
+                  <ol className="relative mt-5 space-y-3.5">
                     {BOOKING_STAGES.map((stage, idx) => {
                       const done = idx < currentStageIndex;
                       const current = idx === currentStageIndex;
+                      const localized = t.booking.stageLabels[stage.key] ?? {
+                        label: stage.label,
+                        detail: stage.detail,
+                      };
                       return (
-                        <li key={stage.key} className="flex items-start gap-3.5">
+                        <li key={stage.key} className="flex items-start gap-3">
                           <span
-                            className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[2px] border font-mono text-[11px] ${
+                            className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border font-mono text-[11px] ${
                               done
-                                ? 'border-[#111312] bg-[#111312] text-white'
+                                ? 'border-[#34d399] bg-[#34d399] text-[#0d1512]'
                                 : current
-                                  ? 'border-[#1b4332] bg-[#1b4332] text-white'
-                                  : 'border-[#c8cdc7] text-[#5a605c]'
+                                  ? 'border-[#e5c99c] bg-[#e5c99c] text-[#0d1512]'
+                                  : 'border-white/20 text-[#9fb1a7]'
                             }`}
                           >
-                            {done ? <Check className="h-3 w-3" strokeWidth={2} /> : idx + 1}
+                            {done ? <Check className="h-3 w-3" strokeWidth={2.5} /> : idx + 1}
                           </span>
                           <div>
                             <p
                               className={`text-[14px] ${
-                                done || current ? 'font-medium text-[#111312]' : 'text-[#5a605c]'
+                                done || current ? 'font-medium text-white' : 'text-[#9fb1a7]'
                               }`}
                             >
-                              {stage.label}
+                              {localized.label}
                               {current && (
-                                <span className="ms-2 text-[12px] font-normal text-[#1b4332]">
+                                <span className="ms-2 text-[12px] font-normal text-[#34d399]">
                                   · {t.booking.currentStage}
                                 </span>
                               )}
                             </p>
-                            <p className="text-[12px] text-[#5a605c]">{stage.detail}</p>
+                            <p className="text-[12px] text-[#b5c4bc]">{localized.detail}</p>
                           </div>
                         </li>
                       );
@@ -447,11 +485,23 @@ export default function BookingAndTracker({
                   key="track-empty"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  className="mt-8 border-t border-[#e2e4e0] pt-6 text-[14px] leading-[1.6] text-[#5a605c]"
+                  className="mt-6 border-t border-white/12 pt-5"
                 >
-                  {isAr
-                    ? 'أدخل رمز التذكرة أعلاه أو جرّب إحدى التذاكر التجريبية لمتابعة الحالة.'
-                    : 'Enter your PL-XXXX code above or select a demo ticket to inspect the live repair timeline.'}
+                  <p className="text-[13.5px] leading-[1.6] text-[#c5d2cb]">
+                    {isAr
+                      ? 'أدخل الرمز الذي تحصل عليه بعد الحجز لمتابعة المراحل الخمس:'
+                      : 'Enter your ticket code after booking to view progress across all five stages:'}
+                  </p>
+                  <ol className="mt-4 space-y-2">
+                    {BOOKING_STAGES.map((s, idx) => (
+                      <li key={s.key} className="flex items-center gap-3 text-[13px] text-[#dce6e0]">
+                        <span className="font-mono text-[11px] text-[#e5c99c] w-5 tabular-nums">
+                          0{idx + 1}
+                        </span>
+                        <span>{t.booking.stageLabels[s.key]?.label ?? s.label}</span>
+                      </li>
+                    ))}
+                  </ol>
                 </motion.div>
               )}
             </AnimatePresence>
